@@ -1,5 +1,4 @@
-/dj-portfolio
-/epk-video-compressed.mp4
-/ffmpeg
-/martin_prato_final_v2.zip
-/martin_prato_temp_deploy.zip
+node_modules/
+dist/
+.env
+.DS_Store
