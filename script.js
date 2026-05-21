@@ -596,45 +596,11 @@ function initBeatportPlayer() {
 
     if(!playBtn || !playlistUl) return;
 
-    // ── TAP TO PLAY overlay (mobile autoplay workaround) ──
-    const playerCover = document.querySelector(".player-cover");
-    const tapOverlay = document.createElement("div");
-    tapOverlay.id = "tap-to-play-overlay";
-    tapOverlay.innerHTML = `
-        <div class="tap-overlay-inner">
-            <div class="tap-pulse-ring"></div>
-            <i class="fas fa-play tap-play-icon"></i>
-            <span class="tap-label">TAP TO PLAY</span>
-        </div>
-    `;
-    // Insert overlay inside the player cover (album art area)
-    if (playerCover) {
-        playerCover.style.position = "relative";
-        playerCover.appendChild(tapOverlay);
-    }
-
     const dismissOverlay = () => {
         if (!userHasInteracted) {
             userHasInteracted = true;
-            if (tapOverlay.parentNode) {
-                tapOverlay.style.opacity = "0";
-                setTimeout(() => { if (tapOverlay.parentNode) tapOverlay.remove(); }, 400);
-            }
-            // Start playing first track after user gesture
-            let activeAudio = getActiveAudio();
-            if (activeAudio.src && !activeAudio.src.endsWith("/")) {
-                activeAudio.play().then(() => {
-                    playBtn.innerHTML = "<i class=\"fas fa-pause\"></i>";
-                    playingBars.classList.add("active");
-                }).catch(e => console.log("Play failed:", e));
-            }
         }
     };
-
-    if (tapOverlay) {
-        tapOverlay.addEventListener("click", dismissOverlay);
-        tapOverlay.addEventListener("touchstart", dismissOverlay, { passive: true });
-    }
 
     // Build Playlist DOM
     playlist.forEach((track, i) => {
