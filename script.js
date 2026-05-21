@@ -851,6 +851,17 @@ function initComments() {
 document.addEventListener("DOMContentLoaded", () => {
     initBeatportPlayer();
     initComments();
+
+    // Seamless video loop to avoid pauses
+    const coverVideo = document.getElementById("current-cover");
+    if (coverVideo) {
+        coverVideo.addEventListener("timeupdate", () => {
+            if (coverVideo.duration && coverVideo.currentTime >= coverVideo.duration - 0.1) {
+                coverVideo.currentTime = 0;
+                coverVideo.play();
+            }
+        });
+    }
 });
 
 // =============================================
