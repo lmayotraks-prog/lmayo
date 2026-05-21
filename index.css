@@ -1043,8 +1043,6 @@ select,
     display: flex;
     justify-content: center;
     align-items: center;
-    background: url('assets/cover_cybernetic.png') center/cover no-repeat;
-    background-color: var(--bg-dark);
 }
 .player-cover img, .player-cover video { 
     width: 100%; 
