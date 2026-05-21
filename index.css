@@ -1298,6 +1298,137 @@ select,
     .comments-layout { grid-template-columns: 1fr; }
 }
 
+/* ===== TAP TO PLAY OVERLAY (Mobile autoplay workaround) ===== */
+#tap-to-play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: opacity 0.4s ease;
+}
+
+.tap-overlay-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+}
+
+.tap-pulse-ring {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--neon-cyan);
+    animation: tap-pulse 1.5s ease-out infinite;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes tap-pulse {
+    0%   { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+
+.tap-play-icon {
+    font-size: 1.8rem;
+    color: #fff;
+    text-shadow: 0 0 15px var(--neon-cyan);
+    position: relative;
+    z-index: 2;
+}
+
+.tap-label {
+    font-size: 0.6rem;
+    font-family: var(--font-heading);
+    color: var(--neon-cyan);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    position: relative;
+    z-index: 2;
+}
+
+/* ===== IMPROVED MOBILE PLAYER ===== */
+@media (max-width: 600px) {
+    .beatport-player-container {
+        padding: 1rem;
+        gap: 1.2rem;
+        border-radius: 16px;
+    }
+
+    .player-cover {
+        width: 160px;
+        height: 160px;
+        margin: 0 auto;
+    }
+
+    .player-controls-area {
+        min-width: unset;
+        width: 100%;
+        text-align: center;
+        align-items: center;
+    }
+
+    .track-info h3 {
+        font-size: 1.2rem;
+    }
+
+    .track-artist {
+        font-size: 0.9rem;
+    }
+
+    .controls-buttons {
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .ctrl-btn {
+        font-size: 1.3rem;
+    }
+
+    .play-btn-main {
+        width: 54px;
+        height: 54px;
+        font-size: 1.3rem;
+    }
+
+    .playlist-area {
+        max-height: 200px;
+        padding: 0.75rem;
+    }
+
+    .playlist-item {
+        padding: 8px 6px;
+        font-size: 0.85rem;
+    }
+
+    .reaction-btns {
+        gap: 4px;
+    }
+
+    .react-btn {
+        font-size: 0.85rem;
+    }
+
+    .p-name {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 160px;
+        display: block;
+    }
+}
+
 
 /* ===== FUTURISTIC FORM CONTROLS ===== */
 .form-group {

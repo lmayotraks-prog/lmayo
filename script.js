@@ -578,6 +578,7 @@ function initBeatportPlayer() {
     let secondaryAudio = new Audio();
     let isPrimaryActive = true;
     let currentIdx = 0;
+    let userHasInteracted = false;
     
     const getActiveAudio = () => isPrimaryActive ? primaryAudio : secondaryAudio;
     const getIdleAudio = () => isPrimaryActive ? secondaryAudio : primaryAudio;
@@ -595,6 +596,46 @@ function initBeatportPlayer() {
 
     if(!playBtn || !playlistUl) return;
 
+    // ── TAP TO PLAY overlay (mobile autoplay workaround) ──
+    const playerCover = document.querySelector(".player-cover");
+    const tapOverlay = document.createElement("div");
+    tapOverlay.id = "tap-to-play-overlay";
+    tapOverlay.innerHTML = `
+        <div class="tap-overlay-inner">
+            <div class="tap-pulse-ring"></div>
+            <i class="fas fa-play tap-play-icon"></i>
+            <span class="tap-label">TAP TO PLAY</span>
+        </div>
+    `;
+    // Insert overlay inside the player cover (album art area)
+    if (playerCover) {
+        playerCover.style.position = "relative";
+        playerCover.appendChild(tapOverlay);
+    }
+
+    const dismissOverlay = () => {
+        if (!userHasInteracted) {
+            userHasInteracted = true;
+            if (tapOverlay.parentNode) {
+                tapOverlay.style.opacity = "0";
+                setTimeout(() => { if (tapOverlay.parentNode) tapOverlay.remove(); }, 400);
+            }
+            // Start playing first track after user gesture
+            let activeAudio = getActiveAudio();
+            if (activeAudio.src && !activeAudio.src.endsWith("/")) {
+                activeAudio.play().then(() => {
+                    playBtn.innerHTML = "<i class=\"fas fa-pause\"></i>";
+                    playingBars.classList.add("active");
+                }).catch(e => console.log("Play failed:", e));
+            }
+        }
+    };
+
+    if (tapOverlay) {
+        tapOverlay.addEventListener("click", dismissOverlay);
+        tapOverlay.addEventListener("touchstart", dismissOverlay, { passive: true });
+    }
+
     // Build Playlist DOM
     playlist.forEach((track, i) => {
         const li = document.createElement("li");
@@ -607,6 +648,7 @@ function initBeatportPlayer() {
             </div>
         `;
         li.querySelector(".p-name").addEventListener("click", () => {
+            if (!userHasInteracted) dismissOverlay();
             loadTrack(i, true);
         });
         
@@ -627,6 +669,7 @@ function initBeatportPlayer() {
     document.querySelectorAll('.project-card[data-track-idx]').forEach(card => {
         card.addEventListener('click', () => {
             const idx = parseInt(card.getAttribute('data-track-idx'));
+            if (!userHasInteracted) dismissOverlay();
             loadTrack(idx, true);
             document.getElementById('musica').scrollIntoView({ behavior: 'smooth' });
         });
@@ -676,6 +719,7 @@ function initBeatportPlayer() {
             playingBars.classList.add("active");
           }).catch(error => {
             console.log("Auto-play prevented", error);
+            playBtn.innerHTML = "<i class=\"fas fa-play\"></i>";
           });
         }
     };
@@ -688,6 +732,7 @@ function initBeatportPlayer() {
     };
 
     playBtn.addEventListener("click", () => {
+        if (!userHasInteracted) dismissOverlay();
         let activeAudio = getActiveAudio();
         if(activeAudio.src === "" || activeAudio.src.endsWith("/")) {
             loadTrack(0);
@@ -697,12 +742,14 @@ function initBeatportPlayer() {
     });
 
     prevBtn.addEventListener("click", () => {
+        if (!userHasInteracted) dismissOverlay();
         let nIdx = currentIdx - 1;
         if(nIdx < 0) nIdx = playlist.length - 1;
         loadTrack(nIdx, true);
     });
 
     nextBtn.addEventListener("click", () => {
+        if (!userHasInteracted) dismissOverlay();
         let nIdx = currentIdx + 1;
         if(nIdx >= playlist.length) nIdx = 0;
         loadTrack(nIdx, true);
