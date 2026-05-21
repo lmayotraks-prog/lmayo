@@ -1044,6 +1044,8 @@ select,
     justify-content: center;
     align-items: center;
     border: 4px solid rgba(255, 255, 255, 0.1);
+    background: url('assets/cover_cybernetic.png') center/cover no-repeat;
+    background-color: var(--bg-dark);
 }
 .player-cover img, .player-cover video { 
     width: 100%; 
