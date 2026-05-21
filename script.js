@@ -855,6 +855,20 @@ document.addEventListener("DOMContentLoaded", () => {
     // Seamless video loop to avoid pauses and black initial frames
     const coverVideo = document.getElementById("current-cover");
     if (coverVideo) {
+        // Force play on load (helps some mobile browsers)
+        coverVideo.play().catch(e => console.log("Cover video autoplay prevented:", e));
+
+        // Fallback: force play on first interaction if suspended by mobile OS
+        const forceVideoPlay = () => {
+            if (coverVideo.paused) {
+                coverVideo.play().catch(e => console.log(e));
+            }
+            document.removeEventListener('touchstart', forceVideoPlay);
+            document.removeEventListener('click', forceVideoPlay);
+        };
+        document.addEventListener('touchstart', forceVideoPlay, { passive: true });
+        document.addEventListener('click', forceVideoPlay, { passive: true });
+
         coverVideo.addEventListener("timeupdate", () => {
             if (coverVideo.duration && coverVideo.currentTime >= coverVideo.duration - 0.1) {
                 coverVideo.currentTime = 0.1; // Skip the very first frame in case it's black
