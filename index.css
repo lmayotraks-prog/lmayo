@@ -536,6 +536,7 @@ h4 {
     margin-bottom: 1.2rem;
     font-size: 1.1rem;
     line-height: 1.8;
+    perspective: 500px;
 }
 
 /* About Grid */
@@ -1396,6 +1397,114 @@ select,
 .form-control::placeholder {
     color: #888888;
 }
+
+/* Horizontal Live Sets Gallery */
+.horiz-gallery-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    will-change: transform;
+    position: relative;
+    width: 100%;
+}
+
+.horiz-gallery-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    will-change: transform;
+    position: relative;
+    height: 100%;
+    align-items: center;
+}
+
+.project-wrap {
+    width: 90vw;
+    padding: 1rem;
+    box-sizing: content-box;
+    flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+    .project-wrap {
+        width: 60vw;
+        padding: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .project-wrap {
+        width: 50vw;
+        padding: 2rem;
+    }
+}
+
+.video-responsive-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.video-responsive-container img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Photo Gallery Ticker Styles */
+.ticker-wrapper {
+    width: 100%;
+    overflow: hidden;
+    padding: 2rem 0;
+    display: flex;
+    white-space: nowrap;
+}
+
+.ticker-track {
+    display: flex;
+    gap: 2rem;
+    padding-right: 2rem;
+    animation: scrollTicker 30s linear infinite;
+}
+
+.ticker-wrapper:hover .ticker-track {
+    animation-play-state: paused;
+}
+
+@keyframes scrollTicker {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+.ticker-item {
+    height: 50vh;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    overflow: hidden;
+}
+
+.ticker-item img {
+    height: 100%;
+    width: auto;
+    display: block;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    .ticker-item {
+        height: 40vh;
+    }
+}
+
+
 
 
 

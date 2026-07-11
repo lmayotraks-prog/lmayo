@@ -903,3 +903,73 @@ function sendBookingToWhatsApp(event) {
     window.open(whatsappUrl, "_blank");
 }
 
+// GSAP Horizontal Scroll Logic
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const portfolioSection = document.getElementById("portfolio");
+        if (portfolioSection) {
+            const horizontalSections = gsap.utils.toArray(".horiz-gallery-wrapper");
+
+            horizontalSections.forEach(function (sec) {
+                const pinWrap = sec.querySelector(".horiz-gallery-strip");
+                
+                let pinWrapWidth;
+                let horizontalScrollLength;
+
+                function refresh() {
+                    pinWrapWidth = pinWrap.scrollWidth;
+                    // Provide a small buffer for the scroll length so the last item shows fully
+                    horizontalScrollLength = pinWrapWidth - window.innerWidth + 40; 
+                }
+
+                refresh();
+
+                // Pinning and horizontal scrolling
+                gsap.to(pinWrap, {
+                    scrollTrigger: {
+                        scrub: true,
+                        trigger: sec,
+                        pin: sec,
+                        start: "center center",
+                        end: () => `+=${pinWrapWidth}`,
+                        invalidateOnRefresh: true
+                    },
+                    x: () => -horizontalScrollLength,
+                    ease: "none"
+                });
+
+                ScrollTrigger.addEventListener("refreshInit", refresh);
+            });
+        }
+
+        // Bio Text Split Animation (3D Lines)
+        const bioTexts = document.querySelectorAll(".bio-text");
+        if (bioTexts.length > 0 && typeof SplitType !== 'undefined') {
+            bioTexts.forEach(text => {
+                const splitText = new SplitType(text, { types: 'lines, words, chars' });
+                
+                // Hide initially to prevent flashing before ScrollTrigger
+                gsap.set(splitText.lines, { perspective: 400 });
+
+                gsap.from(splitText.lines, {
+                    scrollTrigger: {
+                        trigger: text,
+                        start: "top 85%",
+                    },
+                    duration: 1,
+                    y: 50,
+                    opacity: 0,
+                    rotationX: -90,
+                    transformOrigin: "50% 50% -50px",
+                    ease: "back.out(1.7)",
+                    stagger: 0.1
+                });
+            });
+        }
+    }
+});
+
+
+
