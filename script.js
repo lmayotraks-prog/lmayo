@@ -929,12 +929,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Pinning and horizontal scrolling
                 gsap.to(pinWrap, {
                     scrollTrigger: {
-                        scrub: true,
+                        scrub: 1, // Smoothing applied! Takes 1 second to catch up
                         trigger: sec,
                         pin: sec,
                         start: "center center",
                         end: () => `+=${pinWrapWidth}`,
-                        invalidateOnRefresh: true
+                        invalidateOnRefresh: true,
+                        anticipatePin: 1 // Prevents jumps when pinning
                     },
                     x: () => -horizontalScrollLength,
                     ease: "none"
