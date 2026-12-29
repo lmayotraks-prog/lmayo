@@ -2,6 +2,13 @@
 <html lang="es">
 
 <head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-KXWVS63S');</script>
+    <!-- End Google Tag Manager -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LMAYO | DJ & Music Producer</title>
@@ -29,6 +36,10 @@
 </head>
 
 <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KXWVS63S"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
 
     <!-- Neural Network Background Effect -->
     <canvas id="bg-canvas"></canvas>
@@ -48,6 +59,26 @@
                 <a href="#projects" class="nav-link">Releases</a>
                 <a href="#store" class="nav-link">Store</a>
                 <a href="#contact" class="nav-link btn-primary">Book Me</a>
+                <!-- Custom Aesthetic Language Selector with Search -->
+                <div class="custom-lang-wrapper" id="custom-lang-wrapper">
+                    <button type="button" class="custom-lang-btn" id="custom-lang-btn">
+                        <i class="fas fa-globe icon-globe"></i>
+                        <span id="current-lang-code">ES</span>
+                        <i class="fas fa-chevron-down icon-arrow"></i>
+                    </button>
+                    <div class="custom-lang-dropdown glass-panel" id="custom-lang-dropdown">
+                        <div class="lang-search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="lang-search-input" placeholder="Buscar idioma..." autocomplete="off">
+                        </div>
+                        <ul class="lang-options-list" id="lang-options-list">
+                            <!-- Populated dynamically via script.js -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Hidden Google Translate Element -->
+                <div id="google_translate_element" style="position: absolute; left: -9999px; top: -9999px; opacity: 0; pointer-events: none; width: 1px; height: 1px; overflow: hidden;"></div>
             </div>
             <div class="mobile-menu-btn">
                 <span></span>
@@ -57,23 +88,77 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <header class="hero" id="home">
-        <!-- Video Background -->
-        <video autoplay muted loop playsinline class="hero-video-bg">
-            <source src="assets/hero-bg.mp4" type="video/mp4">
-        </video>
+    <!-- Hero Section (Seamless Autoplay 4K Video) -->
+    <header class="hero hero--video" id="home">
+        <video class="hero-bg-video" id="hero-bg-video" autoplay muted loop playsinline preload="auto"
+            poster="assets/hero-poster.webp" aria-hidden="true"></video>
+        <script>
+            (function () {
+                var v = document.getElementById('hero-bg-video');
+                if (!v) return;
+                v.muted = true;
+                v.defaultMuted = true;
+                v.src = window.innerWidth >= 1280 ? 'assets/hero-film-4k.mp4' : 'assets/hero-film-1080p.mp4';
+                v.load();
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+            })();
+        </script>
         <div class="hero-overlay"></div>
 
-        <div class="hero-content">
-            <h1 class="hero-title">
-                <span class="title-line">SOUND</span>
-                <span class="title-line gradient-text">ARCHITECT</span>
-                <span class="title-line">& CROWD CONTROLLER</span>
-            </h1>
-            <p class="hero-subtitle">Elevating the electronic scene with futuristic beats and immersive live
-                experiences.</p>
-            <div class="hero-actions">
+        <div class="hero-hud-top">
+            <div class="hero-eyebrow">
+                <span class="hero-live-dot"></span>
+                <span>BIENVENIDO AL UNIVERSO VISUAL &middot; L MAYO</span>
+            </div>
+            <div class="hero-chapter-counter" id="hero-chapter-counter">01 / 03</div>
+        </div>
+
+        <div class="hero-bottom-group">
+            <div class="hero-bottom-row">
+                <div class="hero-headline-block" id="hero-headline-block">
+                    <h1 class="hero-title">
+                        <span class="title-line">SOUND</span>
+                        <span class="title-line gradient-text">ARCHITECT</span>
+                        <span class="title-line">&amp; CROWD CONTROLLER</span>
+                    </h1>
+                    <p class="hero-subtitle">Elevating the electronic scene with futuristic beats and immersive live
+                        experiences.</p>
+                </div>
+
+                <div class="hero-story-panel" id="hero-story-panel">
+                    <div class="hero-chapters">
+                        <div class="hero-chapter is-active" data-act="0">
+                            <span class="hero-act-tag">01 &middot; BIENVENIDA</span>
+                            <h2 class="hero-act-title">BIENVENIDO A <span class="gradient-text">L MAYO</span></h2>
+                            <p class="hero-act-desc">Arte visual, síntesis viva y energía electrónica.</p>
+                        </div>
+                        <div class="hero-chapter" data-act="1">
+                            <span class="hero-act-tag">02 &middot; ARQUITECTURA SONORA</span>
+                            <h2 class="hero-act-title">SÍNTESIS <span class="gradient-text">VIVA</span></h2>
+                            <p class="hero-act-desc">Frecuencias analógicas, pulsos vivos y ondas esculpidas en tiempo real.</p>
+                        </div>
+                        <div class="hero-chapter" data-act="2">
+                            <span class="hero-act-tag">03 &middot; RITUAL COLECTIVO</span>
+                            <h2 class="hero-act-title">ESCENARIO <span class="gradient-text">INFINITO</span></h2>
+                            <p class="hero-act-desc">Cuando la música trasciende la pantalla y enciende a miles de almas.</p>
+                        </div>
+                    </div>
+
+                    <div class="hero-progress-wrap">
+                        <div class="hero-progress-track">
+                            <div class="hero-progress-fill" id="hero-progress-fill"></div>
+                        </div>
+                        <div class="hero-act-markers">
+                            <span class="hero-act-marker is-active" data-marker="0">01</span>
+                            <span class="hero-act-marker" data-marker="1">02</span>
+                            <span class="hero-act-marker" data-marker="2">03</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-actions" id="hero-actions">
                 <a href="https://www.youtube.com/@lmayo8293" target="_blank"
                     class="btn btn-primary glow-btn">Youtube</a>
                 <a href="https://soundcloud.com/l4may02" target="_blank"
@@ -85,6 +170,8 @@
         <div class="floating-shape shape-1"></div>
         <div class="floating-shape shape-2"></div>
         <div class="floating-shape shape-3"></div>
+
+        <button type="button" class="hero-scroll-hint" id="hero-scroll-hint">Desliza para iniciar el viaje <i class="fas fa-chevron-down"></i></button>
     </header>
 
     <!-- Biography Section -->
@@ -92,7 +179,7 @@
         <div class="container">
             <div class="bio-wrapper glass-panel">
                 <div class="bio-image-container">
-                    <img src="assets/bio-image.jpg" alt="L MAYO - DJ and Producer" class="bio-img">
+                    <img src="assets/l-mayo-bio.png" alt="L MAYO - DJ and Producer" class="bio-img" loading="lazy" decoding="async">
                     <div class="bio-image-overlay"></div>
                 </div>
                 <div class="bio-content">
@@ -316,9 +403,8 @@
                 <!-- Crowd Controller -->
                 <div class="feature-card glass-panel hover-glow">
                     <div class="card-icon">🎧</div>
-                    <h3 class="card-title">Crowd Controller</h3>
-                    <p class="card-text">Reading the room, building tension, and delivering explosive drops. Excellent
-                        track selection and live mixing skills using CDJs and advanced Traktor setups.</p>
+                    <h3 class="card-title">Controlador de Multitudes</h3>
+                    <p class="card-text">Saber leer el ambiente, generar tensión y ofrecer momentos explosivos. Excelente selección de temas y habilidades de mezcla en vivo con <strong>Pioneer CDJ-3000</strong> y mixer <strong>Allen &amp; Heath Xone 96.</strong></p>
                 </div>
 
                 <!-- Sound Designer -->
@@ -332,6 +418,94 @@
         </div>
     </section>
 
+    <!-- Photo Gallery Section -->
+    <section class="section gallery-section" id="gallery">
+        <div class="container">
+            <h2 class="section-title">En <span class="neon-text">Vivo</span></h2>
+            <p class="section-subtitle">Momentos capturados durante mis últimas presentaciones. <span style="color: var(--neon-cyan);"><i class="fas fa-hand-pointer"></i> Haz clic en cualquier foto para amplificar a pantalla completa</span></p>
+        </div>
+
+        <div class="ticker-wrapper">
+            <div class="ticker-track">
+                <div class="ticker-item hover-glow" data-img-idx="0">
+                    <img src="assets/gallery/HPT00767.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="1">
+                    <img src="assets/gallery/2.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="2">
+                    <img src="assets/gallery/3.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="3">
+                    <img src="assets/gallery/4.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="4">
+                    <img src="assets/gallery/5.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="5">
+                    <img src="assets/gallery/HPT00746-Editar.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ticker-track" aria-hidden="true">
+                <div class="ticker-item hover-glow" data-img-idx="0">
+                    <img src="assets/gallery/HPT00767.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="1">
+                    <img src="assets/gallery/2.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="2">
+                    <img src="assets/gallery/3.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="3">
+                    <img src="assets/gallery/4.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="4">
+                    <img src="assets/gallery/5.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+                <div class="ticker-item hover-glow" data-img-idx="5">
+                    <img src="assets/gallery/HPT00746-Editar.jpg" alt="L MAYO Live Performance" loading="lazy">
+                    <div class="ticker-item-overlay">
+                        <span class="zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Services Section -->
     <section class="section services-section" id="skills">
         <div class="container">
@@ -340,9 +514,8 @@
 
             <div class="services-list">
                 <div class="service-item glass-panel">
-                    <h4 class="service-title">Track Production</h4>
-                    <p>From idea to complete scalable arrangement. Focus on Tech House, Techno, and Cyberpunk/Synthwave
-                        genres.</p>
+                    <h4 class="service-title">Producción de Pistas</h4>
+                    <p>De la idea al arreglo completo y listo para publicar. Especializado en los géneros: <strong>Melodic Techno, Techno, Trance y Hard Dance.</strong></p>
                 </div>
                 <div class="service-item glass-panel">
                     <h4 class="service-title">Mix & Mastering</h4>
@@ -362,6 +535,7 @@
         </div>
     </section>
 
+    <!-- Videos Section -->
     <section class="section videos-section" id="videos">
         <div class="container">
             <h2 class="section-title">Videos <span class="gradient-text">Antiguos</span></h2>
@@ -406,57 +580,6 @@
                             </a>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section gallery-section" id="gallery">
-        <div class="container">
-            <h2 class="section-title">En <span class="neon-text">Vivo</span></h2>
-            <p class="section-subtitle">Momentos capturados durante mis últimas presentaciones.</p>
-        </div>
-
-        <div class="ticker-wrapper">
-            <div class="ticker-track">
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/HPT00767.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/2.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/3.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/4.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/5.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/HPT00746-Editar.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-            </div>
-            
-            <div class="ticker-track" aria-hidden="true">
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/HPT00767.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/2.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/3.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/4.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/5.jpg" alt="L MAYO Live Performance" loading="lazy">
-                </div>
-                <div class="ticker-item hover-glow">
-                    <img src="assets/gallery/HPT00746-Editar.jpg" alt="L MAYO Live Performance" loading="lazy">
                 </div>
             </div>
         </div>
@@ -651,9 +774,31 @@
             </div>
         </div>
     </footer>
+    <!-- Gallery Fullscreen Lightbox Modal -->
+    <div id="gallery-lightbox" class="lightbox-modal">
+        <span class="lightbox-close" id="lightbox-close">&times;</span>
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev"><i class="fas fa-chevron-left"></i></button>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next"><i class="fas fa-chevron-right"></i></button>
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="L MAYO Live Act High Quality">
+            <div class="lightbox-caption" id="lightbox-caption">L MAYO - Live Performance</div>
+        </div>
+    </div>
+
     <!-- Custom Cursor -->
     <div class="cursor-dot" data-cursor-dot></div>
     <div class="cursor-outline" data-cursor-outline></div>
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'es', 
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>

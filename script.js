@@ -539,7 +539,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     animateCursor();
 
     // Hover effect on interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .btn, .hover-glow, .gallery-item, .video-container, .project-card, input, textarea, select, .store-item, .play-overlay');
+    const interactiveElements = document.querySelectorAll('a, button, .btn, .hover-glow, .gallery-item, .video-container, .project-card, input, textarea, select, .store-item, .play-overlay, .hero-scroll-hint');
 
     interactiveElements.forEach(el => {
         el.addEventListener('mouseenter', () => {
@@ -556,6 +556,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     cursorDot.style.display = 'none';
     cursorOutline.style.display = 'none';
 }
+
 
 // =============================================
 // Beatport Player Logic (L MAYO)
@@ -908,6 +909,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
 
+        initHeroScrollReveal();
+        window.addEventListener("load", () => ScrollTrigger.refresh());
+
         const portfolioSection = document.getElementById("portfolio");
         if (portfolioSection) {
             const horizontalSections = gsap.utils.toArray(".horiz-gallery-wrapper");
@@ -972,5 +976,418 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+// =============================================
+// Gallery Lightbox Modal Logic
+// =============================================
+function initGalleryLightbox() {
+    const lightbox = document.getElementById("gallery-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const closeBtn = document.getElementById("lightbox-close");
+    const prevBtn = document.getElementById("lightbox-prev");
+    const nextBtn = document.getElementById("lightbox-next");
 
+    if (!lightbox || !lightboxImg) return;
 
+    const galleryItems = Array.from(document.querySelectorAll('.gallery-section .ticker-item[data-img-idx]'));
+    
+    // Extract unique image sources and alt text
+    const imagesList = [
+        { src: "assets/gallery/HPT00767.jpg", alt: "L MAYO Live Act - Show Principal" },
+        { src: "assets/gallery/2.jpg", alt: "L MAYO Live Performance - Atmosphere" },
+        { src: "assets/gallery/3.jpg", alt: "L MAYO Live Performance - Crowd Energy" },
+        { src: "assets/gallery/4.jpg", alt: "L MAYO Live Performance - Gear & Synths" },
+        { src: "assets/gallery/5.jpg", alt: "L MAYO Live Act - Expressive Moment" },
+        { src: "assets/gallery/HPT00746-Editar.jpg", alt: "L MAYO Live Performance - Dark Techno Session" }
+    ];
+
+    let currentImgIdx = 0;
+
+    const openLightbox = (index) => {
+        currentImgIdx = index;
+        const imgData = imagesList[currentImgIdx];
+        lightboxImg.src = imgData.src;
+        lightboxCaption.innerText = `${imgData.alt} (${currentImgIdx + 1} / ${imagesList.length})`;
+        lightbox.classList.add("active");
+        document.body.style.overflow = "hidden";
+    };
+
+    const closeLightbox = () => {
+        lightbox.classList.remove("active");
+        document.body.style.overflow = "";
+    };
+
+    const showNext = () => {
+        currentImgIdx = (currentImgIdx + 1) % imagesList.length;
+        openLightbox(currentImgIdx);
+    };
+
+    const showPrev = () => {
+        currentImgIdx = (currentImgIdx - 1 + imagesList.length) % imagesList.length;
+        openLightbox(currentImgIdx);
+    };
+
+    // Attach click listener to gallery items
+    galleryItems.forEach(item => {
+        item.addEventListener("click", () => {
+            const idx = parseInt(item.getAttribute("data-img-idx")) || 0;
+            openLightbox(idx);
+        });
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+    if (nextBtn) nextBtn.addEventListener("click", (e) => { e.stopPropagation(); showNext(); });
+    if (prevBtn) prevBtn.addEventListener("click", (e) => { e.stopPropagation(); showPrev(); });
+
+    lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+    });
+
+    // Keyboard navigation
+    document.addEventListener("keydown", (e) => {
+        if (!lightbox.classList.contains("active")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowRight") showNext();
+        if (e.key === "ArrowLeft") showPrev();
+    });
+}
+
+// =============================================
+// Custom Aesthetic Language Selector with Search
+// =============================================
+function initCustomLangSelector() {
+    const wrapper = document.getElementById("custom-lang-wrapper");
+    const btn = document.getElementById("custom-lang-btn");
+    const dropdown = document.getElementById("custom-lang-dropdown");
+    const searchInput = document.getElementById("lang-search-input");
+    const list = document.getElementById("lang-options-list");
+    const currentCodeSpan = document.getElementById("current-lang-code");
+
+    if (!wrapper || !btn || !list) return;
+
+    const languages = [
+        { code: "es", name: "Español", flag: "🇪🇸" },
+        { code: "en", name: "English", flag: "🇺🇸" },
+        { code: "fr", name: "Français", flag: "🇫🇷" },
+        { code: "de", name: "Deutsch", flag: "🇩🇪" },
+        { code: "pt", name: "Português", flag: "🇧🇷" },
+        { code: "it", name: "Italiano", flag: "🇮🇹" },
+        { code: "ru", name: "Русский", flag: "🇷🇺" },
+        { code: "ja", name: "日本語", flag: "🇯🇵" },
+        { code: "zh-CN", name: "中文 (Simplificado)", flag: "🇨🇳" },
+        { code: "ko", name: "한국어", flag: "🇰🇷" },
+        { code: "ar", name: "العربية", flag: "🇸🇦" },
+        { code: "hi", name: "हिन्दी", flag: "🇮🇳" },
+        { code: "nl", name: "Nederlands", flag: "🇳🇱" },
+        { code: "pl", name: "Polski", flag: "🇵🇱" },
+        { code: "sv", name: "Svenska", flag: "🇸🇪" },
+        { code: "tr", name: "Türkçe", flag: "🇹🇷" },
+        { code: "uk", name: "Українська", flag: "🇺🇦" },
+        { code: "vi", name: "Tiếng Việt", flag: "🇻🇳" },
+        { code: "id", name: "Bahasa Indonesia", flag: "🇮🇩" },
+        { code: "ca", name: "Català", flag: "🇪🇸" },
+        { code: "eu", name: "Euskara", flag: "🇪🇸" },
+        { code: "gl", name: "Galego", flag: "🇪🇸" },
+        { code: "el", name: "Ελληνικά", flag: "🇬🇷" },
+        { code: "he", name: "עברית", flag: "🇮🇱" },
+        { code: "th", name: "ไทย", flag: "🇹🇭" }
+    ];
+
+    // Helper: read current active language from cookie
+    const getActiveLang = () => {
+        const match = document.cookie.match(/(?:^|; )googtrans=([^;]*)/);
+        if (match) {
+            const parts = decodeURIComponent(match[1]).split('/');
+            return parts[parts.length - 1] || 'es';
+        }
+        return 'es';
+    };
+
+    let activeCode = getActiveLang();
+    const activeObj = languages.find(l => l.code === activeCode) || languages[0];
+    if (currentCodeSpan) {
+        currentCodeSpan.innerText = activeObj.code.toUpperCase();
+    }
+
+    // Populate language list DOM
+    const renderList = (filterText = "") => {
+        list.innerHTML = "";
+        const query = filterText.toLowerCase().trim();
+        const filtered = languages.filter(l => 
+            l.name.toLowerCase().includes(query) || 
+            l.code.toLowerCase().includes(query)
+        );
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<li style="padding: 10px; color: #888; font-size: 0.85rem; text-align: center;">No se encontraron idiomas</li>`;
+            return;
+        }
+
+        filtered.forEach(lang => {
+            const li = document.createElement("li");
+            li.className = "lang-option-item" + (lang.code === activeCode ? " selected" : "");
+            li.innerHTML = `
+                <span><span class="lang-flag">${lang.flag}</span> ${lang.name}</span>
+                <span style="font-size: 0.75rem; opacity: 0.6;">${lang.code.toUpperCase()}</span>
+            `;
+
+            li.addEventListener("click", () => {
+                applyLanguage(lang.code);
+            });
+
+            list.appendChild(li);
+        });
+    };
+
+    // Apply language logic
+    const applyLanguage = (code) => {
+        const domain = window.location.hostname;
+        const cookieVal = `/es/${code}`;
+        const autoCookieVal = `/auto/${code}`;
+
+        if (currentCodeSpan) {
+            currentCodeSpan.innerText = code.toUpperCase();
+        }
+        activeCode = code;
+        wrapper.classList.remove("active");
+
+        // Clear existing cookies
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        if (domain && domain !== "localhost" && domain !== "127.0.0.1") {
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + domain;
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + domain;
+        }
+
+        if (code !== 'es') {
+            document.cookie = `googtrans=${cookieVal}; path=/;`;
+            document.cookie = `googtrans=${autoCookieVal}; path=/;`;
+            if (domain && domain !== "localhost" && domain !== "127.0.0.1") {
+                document.cookie = `googtrans=${cookieVal}; path=/; domain=.${domain}`;
+                document.cookie = `googtrans=${autoCookieVal}; path=/; domain=.${domain}`;
+            }
+        }
+
+        // Try triggering select element if Google Translate has loaded
+        const select = document.querySelector('.goog-te-combo');
+        if (select) {
+            select.value = code;
+            select.dispatchEvent(new Event('change'));
+        } else {
+            // Fallback: only reload if select is not found, assuming cookie might work on a real server
+            setTimeout(() => {
+                location.reload();
+            }, 100);
+        }
+    };
+
+    // Toggle dropdown
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isActive = wrapper.classList.contains("active");
+        if (!isActive) {
+            wrapper.classList.add("active");
+            if (searchInput) {
+                searchInput.value = "";
+                renderList("");
+                setTimeout(() => searchInput.focus(), 100);
+            }
+        } else {
+            wrapper.classList.remove("active");
+        }
+    });
+
+    // Search input event
+    if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+            renderList(e.target.value);
+        });
+    }
+
+    // Close on outside click
+    document.addEventListener("click", (e) => {
+        if (!wrapper.contains(e.target)) {
+            wrapper.classList.remove("active");
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initGalleryLightbox();
+    initCustomLangSelector();
+});
+
+// =============================================
+// Hero Seamless Autoplay 4K Video & Synced Story HUD
+// =============================================
+function initHeroVideo() {
+    const hero = document.getElementById("home");
+    const video = document.getElementById("hero-bg-video");
+    const progressFill = document.getElementById("hero-progress-fill");
+    const chapterCounter = document.getElementById("hero-chapter-counter");
+    const chapters = hero ? Array.from(hero.querySelectorAll(".hero-chapter")) : [];
+    const markers = hero ? Array.from(hero.querySelectorAll(".hero-act-marker")) : [];
+    if (!hero || !video) return;
+
+    let heroVisible = true;
+    let rafId = null;
+    let lastAct = -1;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+
+    const tryPlay = () => {
+        if (!heroVisible) return;
+        video.muted = true;
+        const p = video.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+    };
+
+    const syncHUD = () => {
+        if (!heroVisible) {
+            rafId = null;
+            return;
+        }
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 8.833;
+        const t = video.currentTime % dur;
+
+        if (progressFill) {
+            const ratio = Math.max(0, Math.min(1, t / dur));
+            progressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        }
+
+        // Sync editorial chapters to the seamless 8.8s loop
+        const activeAct = (t < 2.0 || t >= 8.0) ? 0 : (t < 5.6 ? 1 : 2);
+        if (activeAct !== lastAct) {
+            lastAct = activeAct;
+            chapters.forEach((el, idx) => el.classList.toggle("is-active", idx === activeAct));
+            markers.forEach((el, idx) => el.classList.toggle("is-active", idx === activeAct));
+            if (chapterCounter) {
+                chapterCounter.textContent = `0${activeAct + 1} / 03`;
+            }
+        }
+
+        rafId = requestAnimationFrame(syncHUD);
+    };
+
+    const startSyncLoop = () => {
+        if (rafId === null && heroVisible) {
+            rafId = requestAnimationFrame(syncHUD);
+        }
+    };
+
+    tryPlay();
+    video.addEventListener("loadeddata", tryPlay);
+    video.addEventListener("canplay", tryPlay);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && heroVisible) {
+            tryPlay();
+            startSyncLoop();
+        }
+    });
+
+    // Gentle one-shot fallback only if a browser power-saver pauses autoplay
+    const resumeFallback = () => {
+        if (video.paused && heroVisible) tryPlay();
+    };
+    document.addEventListener("pointerdown", resumeFallback, { once: true, passive: true });
+    document.addEventListener("touchstart", resumeFallback, { once: true, passive: true });
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                heroVisible = entry.isIntersecting;
+                if (heroVisible) {
+                    tryPlay();
+                    startSyncLoop();
+                } else {
+                    video.pause();
+                    if (rafId !== null) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                }
+            });
+        }, { threshold: 0.05 });
+        observer.observe(hero);
+    }
+
+    startSyncLoop();
+}
+
+document.addEventListener("DOMContentLoaded", initHeroVideo);
+
+// =============================================
+// Hero Pinned Scroll Reveal
+// =============================================
+function initHeroScrollReveal() {
+    const hero = document.getElementById("home");
+    const storyPanel = document.getElementById("hero-story-panel");
+    const headline = document.getElementById("hero-headline-block");
+    const actions = document.getElementById("hero-actions");
+    const scrollHint = document.getElementById("hero-scroll-hint");
+    if (!hero || typeof ScrollTrigger === "undefined") return;
+
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smoothstep = (e0, e1, x) => {
+        const t = clamp01((x - e0) / (e1 - e0));
+        return t * t * (3 - 2 * t);
+    };
+
+    function applyReveal(p) {
+        // Scroll cue fades out right as user starts scrolling
+        if (scrollHint) {
+            const hintOp = 1 - smoothstep(0.0, 0.16, p);
+            scrollHint.style.opacity = hintOp.toFixed(3);
+            scrollHint.style.pointerEvents = hintOp > 0.1 ? "auto" : "none";
+        }
+
+        // Image 1 (top story panel) stays prominent at start, softly dims as Image 2 arrives
+        if (storyPanel) {
+            const dimT = smoothstep(0.22, 0.5, p);
+            const panelOp = 1 - 0.45 * dimT;
+            storyPanel.style.opacity = panelOp.toFixed(3);
+        }
+
+        // Image 2 (bottom-left headline + subtitle) reveals smoothly on scroll
+        if (headline) {
+            const hT = smoothstep(0.12, 0.48, p);
+            const hY = (1 - hT) * 36;
+            headline.style.opacity = hT.toFixed(3);
+            headline.style.transform = `translateY(${hY.toFixed(1)}px)`;
+            headline.style.pointerEvents = hT > 0.2 ? "auto" : "none";
+        }
+
+        // Centered CTA buttons reveal next in their previous location
+        if (actions) {
+            const aT = smoothstep(0.48, 0.82, p);
+            const aY = (1 - aT) * 28;
+            actions.style.opacity = aT.toFixed(3);
+            actions.style.transform = `translateY(${aY.toFixed(1)}px)`;
+            actions.style.pointerEvents = aT > 0.25 ? "auto" : "none";
+        }
+    }
+
+    applyReveal(0);
+
+    if (scrollHint) {
+        scrollHint.addEventListener("click", () => {
+            const factor = window.innerWidth <= 768 ? 1.15 : 1.5;
+            window.scrollTo({
+                top: Math.round(window.innerHeight * factor),
+                behavior: "smooth"
+            });
+        });
+    }
+
+    ScrollTrigger.create({
+        trigger: hero,
+        pin: true,
+        start: "top top",
+        end: () => (window.innerWidth <= 768 ? "+=140%" : "+=180%"),
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => applyReveal(self.progress),
+    });
+}
