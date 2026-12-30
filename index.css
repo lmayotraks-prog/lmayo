@@ -2980,24 +2980,15 @@ select,
     color: #ffd166;
 }
 
+.engage-comment-btn {
+    flex: 1 1 190px;
+    justify-content: center;
+}
+
 .engage-comment-btn:hover {
     background: rgba(0, 245, 255, 0.18);
     border-color: #00f5ff;
     box-shadow: 0 0 18px rgba(0, 245, 255, 0.32);
-    transform: translateY(-2px);
-}
-
-.engage-wa-btn {
-    border-color: rgba(37, 211, 102, 0.4);
-    background: rgba(37, 211, 102, 0.1);
-}
-
-.engage-wa-btn i { color: #25d366; font-size: 1rem; }
-
-.engage-wa-btn:hover {
-    background: rgba(37, 211, 102, 0.24);
-    border-color: #25d366;
-    box-shadow: 0 0 18px rgba(37, 211, 102, 0.35);
     transform: translateY(-2px);
 }
 

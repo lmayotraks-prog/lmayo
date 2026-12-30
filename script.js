@@ -626,7 +626,6 @@ function initBeatportPlayer() {
     const voteBtn = document.getElementById("vote-release-btn");
     const voteCountEl = document.getElementById("current-track-votes");
     const commentReqBtn = document.getElementById("request-comment-btn");
-    const waReqBtn = document.getElementById("request-whatsapp-btn");
     const dock = document.getElementById("unreleased-dock");
     const dockPlayBtn = document.getElementById("dock-play-btn");
     const dockTitle = document.getElementById("dock-track-title");
@@ -908,14 +907,6 @@ function initBeatportPlayer() {
 
     if (commentReqBtn) {
         commentReqBtn.addEventListener("click", () => requestInComments(currentIdx));
-    }
-
-    if (waReqBtn) {
-        waReqBtn.addEventListener("click", () => {
-            const name = cleanName(playlist[currentIdx].name);
-            const text = `Hola L MAYO, escuché tus tracks inéditos en tu web y quiero que salga primero: *${name}* 🔥`;
-            window.open(`https://wa.me/573022780781?text=${encodeURIComponent(text)}`, "_blank");
-        });
     }
 
     const preloadNext = (currentIndex) => {
