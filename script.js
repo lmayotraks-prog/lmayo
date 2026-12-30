@@ -539,7 +539,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     animateCursor();
 
     // Hover effect on interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .btn, .hover-glow, .gallery-item, .video-container, .project-card, input, textarea, select, .store-item, .play-overlay, .hero-scroll-hint');
+    const interactiveElements = document.querySelectorAll('a, button, .btn, .hover-glow, .gallery-item, .video-container, .project-card, input, textarea, select, .store-item, .play-overlay, .hero-scroll-hint, .nav-unreleased-pill, .dock-play-btn, .dock-info, .dock-cta, .engage-btn, .player-mute-btn, .playlist-request-btn, .react-btn, .playlist-item, #player-volume');
 
     interactiveElements.forEach(el => {
         el.addEventListener('mouseenter', () => {
@@ -559,7 +559,7 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
 
 // =============================================
-// Beatport Player Logic (L MAYO)
+// Unreleased Vault Player Logic (L MAYO)
 // =============================================
 function initBeatportPlayer() {
     const playlist = [
@@ -575,15 +575,41 @@ function initBeatportPlayer() {
         { name: "10. Candy Factori B min", file: "assets/music/candy factori b min.mp3" }
     ];
 
+    const STORAGE_KEY = "lmayo_unreleased_state_v1";
+    const loadSavedState = () => {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length === playlist.length) return parsed;
+            }
+        } catch {}
+        return playlist.map(() => ({ likes: 0, fires: 0, votes: 0, liked: false, fired: false, voted: false }));
+    };
+    let trackStates = loadSavedState();
+    const saveState = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trackStates)); } catch {}
+    };
+
+    const cleanName = (name) => name.replace(/^\d+\.\s*/, "").trim();
+
     let primaryAudio = new Audio();
     let secondaryAudio = new Audio();
+    primaryAudio.preload = "auto";
+    secondaryAudio.preload = "auto";
     let isPrimaryActive = true;
     let currentIdx = 0;
-    let userHasInteracted = false;
-    
-    const getActiveAudio = () => isPrimaryActive ? primaryAudio : secondaryAudio;
-    const getIdleAudio = () => isPrimaryActive ? secondaryAudio : primaryAudio;
+    let currentVolume = 1;
+    let lastNonZeroVolume = 1;
+    let isPlaying = false;
 
+    const getActiveAudio = () => (isPrimaryActive ? primaryAudio : secondaryAudio);
+    const getIdleAudio = () => (isPrimaryActive ? secondaryAudio : primaryAudio);
+
+    const vaultPlayer = document.getElementById("vault-player");
+    const statusBadge = document.getElementById("player-status-badge");
+    const trackCounter = document.getElementById("player-track-counter");
+    const topBadge = document.getElementById("track-top-badge");
     const playBtn = document.getElementById("play-pause-btn");
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
@@ -594,75 +620,316 @@ function initBeatportPlayer() {
     const curTimeSpan = document.getElementById("current-time");
     const durTimeSpan = document.getElementById("duration-time");
     const playingBars = document.getElementById("playing-bars");
+    const visualizerEl = document.getElementById("player-visualizer");
+    const volumeSlider = document.getElementById("player-volume");
+    const muteBtn = document.getElementById("player-mute-btn");
+    const voteBtn = document.getElementById("vote-release-btn");
+    const voteCountEl = document.getElementById("current-track-votes");
+    const commentReqBtn = document.getElementById("request-comment-btn");
+    const waReqBtn = document.getElementById("request-whatsapp-btn");
+    const dock = document.getElementById("unreleased-dock");
+    const dockPlayBtn = document.getElementById("dock-play-btn");
+    const dockTitle = document.getElementById("dock-track-title");
 
-    if(!playBtn || !playlistUl) return;
+    if (!playBtn || !playlistUl) return;
 
-    const dismissOverlay = () => {
-        if (!userHasInteracted) {
-            userHasInteracted = true;
+    // Build 32-bar visualizer with Web Audio API + smooth procedural fallback
+    const BAR_COUNT = 32;
+    const visBars = [];
+    if (visualizerEl) {
+        visualizerEl.innerHTML = "";
+        for (let b = 0; b < BAR_COUNT; b++) {
+            const bar = document.createElement("span");
+            visualizerEl.appendChild(bar);
+            visBars.push(bar);
+        }
+    }
+
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let visRaf = null;
+    let visPhase = 0;
+    const connectedEls = new WeakSet();
+
+    const ensureAnalyser = () => {
+        if (audioCtx) {
+            if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+            return;
+        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+            audioCtx = new AC();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 128;
+            analyser.smoothingTimeConstant = 0.78;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+            [primaryAudio, secondaryAudio].forEach((el) => {
+                if (!connectedEls.has(el)) {
+                    const src = audioCtx.createMediaElementSource(el);
+                    src.connect(analyser);
+                    connectedEls.add(el);
+                }
+            });
+            analyser.connect(audioCtx.destination);
+        } catch {
+            analyser = null;
+            freqData = null;
         }
     };
 
+    const renderVisualizer = () => {
+        if (!visBars.length) return;
+        if (!isPlaying) {
+            visBars.forEach((bar, i) => {
+                const idleH = 12 + Math.sin(i * 0.55) * 6;
+                bar.style.height = `${idleH.toFixed(1)}%`;
+            });
+            visRaf = null;
+            return;
+        }
+
+        let hasSignal = false;
+        if (analyser && freqData) {
+            analyser.getByteFrequencyData(freqData);
+            let sum = 0;
+            for (let k = 0; k < 24; k++) sum += freqData[k];
+            hasSignal = sum > 20;
+        }
+
+        visPhase += 0.14;
+        visBars.forEach((bar, i) => {
+            let pct;
+            if (hasSignal) {
+                const bin = Math.min(freqData.length - 1, Math.floor((i / BAR_COUNT) * 36));
+                pct = 12 + (freqData[bin] / 255) * 88;
+            } else {
+                const centerBoost = 1 - Math.abs(i - BAR_COUNT / 2) / (BAR_COUNT / 1.6);
+                const wave = 0.5 + 0.5 * Math.sin(visPhase + i * 0.48) * Math.cos(visPhase * 0.65 - i * 0.22);
+                pct = 14 + wave * (46 + centerBoost * 38);
+            }
+            bar.style.height = `${Math.max(10, Math.min(100, pct)).toFixed(1)}%`;
+        });
+
+        visRaf = requestAnimationFrame(renderVisualizer);
+    };
+
+    const kickVisualizer = () => {
+        if (visRaf === null) visRaf = requestAnimationFrame(renderVisualizer);
+    };
+
+    const getTopVotedIndex = () => {
+        let bestIdx = -1;
+        let bestScore = 0;
+        trackStates.forEach((st, idx) => {
+            if (st.votes > bestScore) {
+                bestScore = st.votes;
+                bestIdx = idx;
+            }
+        });
+        return bestScore > 0 ? bestIdx : -1;
+    };
+
+    const requestInComments = (index) => {
+        const name = cleanName(playlist[index].name);
+        const section = document.getElementById("comunidad");
+        const formArea = section ? section.querySelector(".comments-form-area") : null;
+        const msgInput = document.getElementById("comment-text");
+        const nameInput = document.getElementById("comment-name");
+        if (msgInput) {
+            msgInput.value = `¡Quiero que salga primero el track «${name}»! 🔥`;
+        }
+        if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (formArea) {
+            formArea.classList.add("vault-highlight");
+            setTimeout(() => formArea.classList.remove("vault-highlight"), 2200);
+        }
+        setTimeout(() => {
+            if (nameInput) nameInput.focus();
+        }, 650);
+    };
+
+    const syncVoteUI = () => {
+        const st = trackStates[currentIdx];
+        const topIdx = getTopVotedIndex();
+        if (voteCountEl) voteCountEl.textContent = String(st.votes);
+        if (voteBtn) voteBtn.classList.toggle("is-voted", !!st.voted);
+        if (topBadge) topBadge.hidden = topIdx !== currentIdx;
+
+        playlistUl.querySelectorAll(".playlist-item").forEach((item, i) => {
+            const ist = trackStates[i];
+            const likeBtn = item.querySelector(".like-btn");
+            const fireBtn = item.querySelector(".fire-btn");
+            const topPill = item.querySelector(".p-top-pill");
+            if (likeBtn) {
+                likeBtn.classList.toggle("liked", !!ist.liked);
+                likeBtn.querySelector(".vc").textContent = String(ist.likes);
+            }
+            if (fireBtn) {
+                fireBtn.classList.toggle("liked", !!ist.fired);
+                fireBtn.querySelector(".vc").textContent = String(ist.fires);
+            }
+            if (topPill) {
+                topPill.hidden = i !== topIdx;
+            }
+        });
+    };
+
+    const syncPlayStateUI = () => {
+        if (vaultPlayer) vaultPlayer.classList.toggle("is-playing", isPlaying);
+        if (playingBars) playingBars.classList.toggle("active", isPlaying);
+        playBtn.innerHTML = isPlaying ? "<i class=\"fas fa-pause\"></i>" : "<i class=\"fas fa-play\"></i>";
+        if (dockPlayBtn) {
+            dockPlayBtn.innerHTML = isPlaying ? "<i class=\"fas fa-pause\"></i>" : "<i class=\"fas fa-play\"></i>";
+        }
+        if (statusBadge) {
+            const label = statusBadge.querySelector("span:last-child");
+            if (label) label.textContent = isPlaying ? "SONANDO AHORA" : "UNRELEASED · PREVIEW";
+        }
+        if (dockTitle) {
+            dockTitle.textContent = isPlaying ? cleanName(playlist[currentIdx].name) : "Escucha y vota cuál sale primero";
+        }
+        kickVisualizer();
+    };
+
     // Build Playlist DOM
+    playlistUl.innerHTML = "";
     playlist.forEach((track, i) => {
         const li = document.createElement("li");
         li.className = "playlist-item" + (i === 0 ? " playing" : "");
         li.innerHTML = `
-            <span class="p-name">` + track.name + `</span>
+            <div class="p-name-wrap">
+                <span class="p-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="p-name">${track.name}</span>
+                <span class="p-top-pill" hidden><i class="fas fa-crown"></i> TOP</span>
+            </div>
             <div class="reaction-btns">
-                <button class="react-btn" title="Like"><i class="fas fa-heart"></i> <span class="vc">0</span></button>
-                <button class="react-btn" title="Fire"><i class="fas fa-fire"></i> <span class="vc">0</span></button>
+                <button type="button" class="react-btn like-btn" title="Me gusta"><i class="fas fa-heart"></i> <span class="vc">0</span></button>
+                <button type="button" class="react-btn fire-btn" title="Votar fuego"><i class="fas fa-fire"></i> <span class="vc">0</span></button>
+                <button type="button" class="playlist-request-btn" title="Pedir este track en comentarios" aria-label="Pedir este track en comentarios"><i class="fas fa-comment-dots"></i></button>
             </div>
         `;
-        li.querySelector(".p-name").addEventListener("click", () => {
-            if (!userHasInteracted) dismissOverlay();
+        li.querySelector(".p-name-wrap").addEventListener("click", () => {
             loadTrack(i, true);
         });
-        
-        // Reaction logic
-        li.querySelectorAll(".react-btn").forEach(btn => {
-            btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                btn.classList.toggle("liked");
-                let vcSpan = btn.querySelector(".vc");
-                let vc = parseInt(vcSpan.innerText);
-                vcSpan.innerText = btn.classList.contains("liked") ? vc + 1 : vc - 1;
-            });
+
+        li.querySelector(".like-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const st = trackStates[i];
+            st.liked = !st.liked;
+            st.likes = Math.max(0, st.likes + (st.liked ? 1 : -1));
+            saveState();
+            syncVoteUI();
+        });
+
+        li.querySelector(".fire-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const st = trackStates[i];
+            st.fired = !st.fired;
+            st.fires = Math.max(0, st.fires + (st.fired ? 1 : -1));
+            st.voted = st.fired;
+            st.votes = Math.max(0, st.votes + (st.fired ? 1 : -1));
+            saveState();
+            syncVoteUI();
+        });
+
+        li.querySelector(".playlist-request-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            requestInComments(i);
         });
 
         playlistUl.appendChild(li);
     });
 
-    document.querySelectorAll('.project-card[data-track-idx]').forEach(card => {
-        card.addEventListener('click', () => {
-            const idx = parseInt(card.getAttribute('data-track-idx'));
-            if (!userHasInteracted) dismissOverlay();
-            loadTrack(idx, true);
-            document.getElementById('musica').scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll(".project-card[data-track-idx]").forEach((card) => {
+        card.addEventListener("click", () => {
+            const idx = parseInt(card.getAttribute("data-track-idx"), 10);
+            if (!isNaN(idx)) {
+                loadTrack(idx, true);
+                const m = document.getElementById("musica");
+                if (m) m.scrollIntoView({ behavior: "smooth" });
+            }
         });
     });
 
     const updateUIForTrack = (index) => {
         trackTitle.innerText = playlist[index].name;
-        const items = playlistUl.querySelectorAll(".playlist-item");
-        items.forEach((item, i) => {
-            if(i === index) item.classList.add("playing");
-            else item.classList.remove("playing");
+        if (trackCounter) {
+            trackCounter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(playlist.length).padStart(2, "0")}`;
+        }
+        playlistUl.querySelectorAll(".playlist-item").forEach((item, i) => {
+            item.classList.toggle("playing", i === index);
         });
+        if (dockTitle && isPlaying) dockTitle.textContent = cleanName(playlist[index].name);
+        syncVoteUI();
     };
+
+    const applyVolume = (vol) => {
+        currentVolume = Math.max(0, Math.min(1, vol));
+        if (currentVolume > 0) lastNonZeroVolume = currentVolume;
+        primaryAudio.volume = currentVolume;
+        secondaryAudio.volume = currentVolume;
+        if (volumeSlider) volumeSlider.value = String(currentVolume);
+        if (muteBtn) {
+            const icon = muteBtn.querySelector("i");
+            if (icon) {
+                icon.className = currentVolume === 0
+                    ? "fas fa-volume-mute"
+                    : currentVolume < 0.5
+                        ? "fas fa-volume-down"
+                        : "fas fa-volume-up";
+            }
+        }
+    };
+
+    if (volumeSlider) {
+        volumeSlider.addEventListener("input", (e) => applyVolume(parseFloat(e.target.value)));
+    }
+    if (muteBtn) {
+        muteBtn.addEventListener("click", () => {
+            applyVolume(currentVolume > 0 ? 0 : (lastNonZeroVolume || 1));
+        });
+    }
+
+    if (voteBtn) {
+        voteBtn.addEventListener("click", () => {
+            const st = trackStates[currentIdx];
+            st.voted = !st.voted;
+            st.fired = st.voted;
+            st.votes = Math.max(0, st.votes + (st.voted ? 1 : -1));
+            st.fires = Math.max(0, st.fires + (st.voted ? 1 : -1));
+            saveState();
+            syncVoteUI();
+        });
+    }
+
+    if (commentReqBtn) {
+        commentReqBtn.addEventListener("click", () => requestInComments(currentIdx));
+    }
+
+    if (waReqBtn) {
+        waReqBtn.addEventListener("click", () => {
+            const name = cleanName(playlist[currentIdx].name);
+            const text = `Hola L MAYO, escuché tus tracks inéditos en tu web y quiero que salga primero: *${name}* 🔥`;
+            window.open(`https://wa.me/573022780781?text=${encodeURIComponent(text)}`, "_blank");
+        });
+    }
 
     const preloadNext = (currentIndex) => {
         let nIdx = currentIndex + 1;
-        if(nIdx >= playlist.length) nIdx = 0;
-        let idleAudio = getIdleAudio();
+        if (nIdx >= playlist.length) nIdx = 0;
+        const idleAudio = getIdleAudio();
         idleAudio.src = playlist[nIdx].file;
         idleAudio.load();
     };
 
     const loadTrack = (index, playImmediately = false) => {
-        let activeAudio = getActiveAudio();
-        let idleAudio = getIdleAudio();
-        
+        const activeAudio = getActiveAudio();
+        const idleAudio = getIdleAudio();
+
         activeAudio.pause();
         idleAudio.pause();
         activeAudio.currentTime = 0;
@@ -670,102 +937,129 @@ function initBeatportPlayer() {
 
         currentIdx = index;
         activeAudio.src = playlist[currentIdx].file;
-        
+        activeAudio.volume = currentVolume;
         updateUIForTrack(currentIdx);
         preloadNext(currentIdx);
-        
-        if(playImmediately) playTrack();
+
+        if (playImmediately) playTrack();
+        else {
+            isPlaying = false;
+            syncPlayStateUI();
+        }
     };
 
     const playTrack = () => {
-        let activeAudio = getActiveAudio();
-        let promise = activeAudio.play();
+        ensureAnalyser();
+        const activeAudio = getActiveAudio();
+        const promise = activeAudio.play();
         if (promise !== undefined) {
-          promise.then(_ => {
-            playBtn.innerHTML = "<i class=\"fas fa-pause\"></i>";
-            playingBars.classList.add("active");
-          }).catch(error => {
-            console.log("Auto-play prevented", error);
-            playBtn.innerHTML = "<i class=\"fas fa-play\"></i>";
-          });
+            promise.then(() => {
+                isPlaying = true;
+                syncPlayStateUI();
+            }).catch((error) => {
+                console.log("Auto-play prevented", error);
+                isPlaying = false;
+                syncPlayStateUI();
+            });
         }
     };
 
     const pauseTrack = () => {
-        let activeAudio = getActiveAudio();
+        const activeAudio = getActiveAudio();
         activeAudio.pause();
-        playBtn.innerHTML = "<i class=\"fas fa-play\"></i>";
-        playingBars.classList.remove("active");
+        isPlaying = false;
+        syncPlayStateUI();
     };
 
-    playBtn.addEventListener("click", () => {
-        if (!userHasInteracted) dismissOverlay();
-        let activeAudio = getActiveAudio();
-        if(activeAudio.src === "" || activeAudio.src.endsWith("/")) {
-            loadTrack(0);
+    const togglePlay = () => {
+        const activeAudio = getActiveAudio();
+        if (activeAudio.src === "" || activeAudio.src.endsWith("/")) {
+            loadTrack(0, false);
         }
-        if(activeAudio.paused) playTrack();
+        if (activeAudio.paused) playTrack();
         else pauseTrack();
-    });
+    };
+
+    playBtn.addEventListener("click", togglePlay);
+    if (dockPlayBtn) dockPlayBtn.addEventListener("click", togglePlay);
 
     prevBtn.addEventListener("click", () => {
-        if (!userHasInteracted) dismissOverlay();
         let nIdx = currentIdx - 1;
-        if(nIdx < 0) nIdx = playlist.length - 1;
+        if (nIdx < 0) nIdx = playlist.length - 1;
         loadTrack(nIdx, true);
     });
 
     nextBtn.addEventListener("click", () => {
-        if (!userHasInteracted) dismissOverlay();
         let nIdx = currentIdx + 1;
-        if(nIdx >= playlist.length) nIdx = 0;
+        if (nIdx >= playlist.length) nIdx = 0;
         loadTrack(nIdx, true);
     });
 
-    // Time Formatting
+    // Floating Dock visibility: visible whenever user is past Hero & not viewing #musica
+    if (dock && "IntersectionObserver" in window) {
+        const homeEl = document.getElementById("home");
+        const musicaEl = document.getElementById("musica");
+        let homeVisible = true;
+        let musicaVisible = false;
+        const updateDockVisibility = () => {
+            const shouldShow = !homeVisible && !musicaVisible;
+            dock.classList.toggle("is-hidden", !shouldShow);
+        };
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.target === homeEl) homeVisible = entry.isIntersecting;
+                if (entry.target === musicaEl) musicaVisible = entry.isIntersecting;
+            });
+            updateDockVisibility();
+        }, { threshold: 0.12 });
+        if (homeEl) io.observe(homeEl);
+        if (musicaEl) io.observe(musicaEl);
+    }
+
     const formatTime = (timeInSecs) => {
-        if(isNaN(timeInSecs)) return "0:00";
-        let min = Math.floor(timeInSecs / 60);
+        if (isNaN(timeInSecs)) return "0:00";
+        const min = Math.floor(timeInSecs / 60);
         let sec = Math.floor(timeInSecs % 60);
-        if(sec < 10) sec = "0" + sec;
+        if (sec < 10) sec = "0" + sec;
         return min + ":" + sec;
     };
 
     const playNextGapless = () => {
-        let oldAudio = getActiveAudio();
+        const oldAudio = getActiveAudio();
         isPrimaryActive = !isPrimaryActive;
-        let newAudio = getActiveAudio();
-        
+        const newAudio = getActiveAudio();
+
         currentIdx = currentIdx + 1;
-        if(currentIdx >= playlist.length) currentIdx = 0;
+        if (currentIdx >= playlist.length) currentIdx = 0;
 
         updateUIForTrack(currentIdx);
-        newAudio.volume = 1;
-        newAudio.play();
-        
-        // Stop old audio instantly for seamless transition
+        newAudio.volume = currentVolume;
+        newAudio.play().catch(() => {});
+        isPlaying = true;
+        syncPlayStateUI();
+
         oldAudio.pause();
         oldAudio.currentTime = 0;
-        oldAudio.volume = 1;
+        oldAudio.volume = currentVolume;
 
         preloadNext(currentIdx);
         newAudio.transitioning = false;
     };
 
     const handleTimeUpdate = (e) => {
-        let activeAudio = getActiveAudio();
+        const activeAudio = getActiveAudio();
         if (e.target !== activeAudio) return;
 
         curTimeSpan.innerText = formatTime(activeAudio.currentTime);
         let progress = (activeAudio.currentTime / activeAudio.duration) * 100;
-        if(isNaN(progress)) progress = 0;
+        if (isNaN(progress)) progress = 0;
         progressThumb.style.width = progress + "%";
 
         if (activeAudio.duration && activeAudio.currentTime >= activeAudio.duration - 0.05) {
-             if (!activeAudio.transitioning) {
-                 activeAudio.transitioning = true;
-                 playNextGapless();
-             }
+            if (!activeAudio.transitioning) {
+                activeAudio.transitioning = true;
+                playNextGapless();
+            }
         }
     };
 
@@ -773,7 +1067,7 @@ function initBeatportPlayer() {
     secondaryAudio.addEventListener("timeupdate", handleTimeUpdate);
 
     const handleLoadedData = (e) => {
-        let activeAudio = getActiveAudio();
+        const activeAudio = getActiveAudio();
         if (e.target === activeAudio) {
             durTimeSpan.innerText = formatTime(activeAudio.duration);
         }
@@ -789,32 +1083,28 @@ function initBeatportPlayer() {
         if (!secondaryAudio.transitioning && getActiveAudio() === secondaryAudio) nextBtn.click();
     });
 
-    // Seek (Mobile & Desktop)
     const seek = (e) => {
-        let activeAudio = getActiveAudio();
+        const activeAudio = getActiveAudio();
+        if (!activeAudio.duration) return;
         const rect = progressBar.getBoundingClientRect();
         let clientX = e.clientX;
-        
-        if (e.touches && e.touches.length > 0) {
-            clientX = e.touches[0].clientX;
-        } else if (e.changedTouches && e.changedTouches.length > 0) {
-            clientX = e.changedTouches[0].clientX;
-        }
+        if (e.touches && e.touches.length > 0) clientX = e.touches[0].clientX;
+        else if (e.changedTouches && e.changedTouches.length > 0) clientX = e.changedTouches[0].clientX;
         if (clientX === undefined) return;
-        
-        let pos = (clientX - rect.left) / rect.width;
-        pos = Math.max(0, Math.min(1, pos));
+        const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
         activeAudio.currentTime = pos * activeAudio.duration;
     };
 
     progressBar.addEventListener("click", seek);
-    progressBar.addEventListener("touchstart", seek, {passive: true});
+    progressBar.addEventListener("touchstart", seek, { passive: true });
     progressBar.addEventListener("touchmove", (e) => {
         seek(e);
-        e.preventDefault(); // prevent scrolling while scrubbing timeline
-    }, {passive: false});
+        e.preventDefault();
+    }, { passive: false });
 
+    applyVolume(1);
     loadTrack(0);
+    renderVisualizer();
 }
 
 // =============================================

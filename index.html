@@ -52,6 +52,7 @@
                 L<span class="neon-text">MAYO</span>
             </a>
             <div class="nav-links">
+                <a href="#musica" class="nav-link nav-unreleased-pill"><span class="nav-live-dot"></span>Inéditos</a>
                 <a href="#about" class="nav-link">About</a>
                 <a href="#skills" class="nav-link">Skills</a>
                 <a href="#videos" class="nav-link">Videos</a>
@@ -199,52 +200,98 @@
     </section>
 
 
-    <!-- Music Player Section (L MAYO) -->
+    <!-- Music Player Section (L MAYO - Unreleased Vault) -->
     <section class="section player-section" id="musica">
         <div class="container">
-            <h2 class="section-title">Tracks & <span class="neon-text">Sets</span></h2>
-            <p class="section-subtitle">Escucha lo último de L MAYO directamente aquí.</p>
+            <div class="vault-header">
+                <div class="vault-eyebrow"><span class="vault-dot"></span>EXCLUSIVO &middot; PRE-LANZAMIENTO</div>
+                <h2 class="section-title">UNRELEASED <span class="neon-text">VAULT</span></h2>
+                <p class="section-subtitle">Escucha en exclusiva los próximos tracks de L MAYO antes de su lanzamiento oficial y vota cuál quieres que salga primero.</p>
+            </div>
 
-            <div class="beatport-player-container glass-panel">
-                <div class="player-cover">
-                    <video src="assets/bells_of_the_sky.mp4#t=0.1" id="current-cover" preload="auto" autoplay loop muted playsinline></video>
-                    <div class="playing-bars" id="playing-bars">
-                        <span></span><span></span><span></span><span></span>
-                    </div>
-                </div>
-
-                <div class="player-controls-area">
-                    <div class="track-info">
-                        <h3 id="current-track-title">Selecciona un Track</h3>
-                        <p class="track-artist">L MAYO</p>
+            <div class="beatport-player-container glass-panel" id="vault-player">
+                <div class="player-deck">
+                    <div class="player-deck-top">
+                        <span class="player-status-badge" id="player-status-badge"><span class="status-dot"></span><span>UNRELEASED &middot; PREVIEW</span></span>
+                        <span class="player-track-counter" id="player-track-counter">01 / 10</span>
                     </div>
 
-                    <div class="progress-container" id="progress-container">
-                        <div class="progress-bar" id="progress-bar">
-                            <div class="progress-thumb"></div>
+                    <div class="player-deck-main">
+                        <div class="player-cover-wrap">
+                            <div class="cover-neon-ring" aria-hidden="true"></div>
+                            <div class="player-cover">
+                                <video src="assets/bells_of_the_sky.mp4#t=0.1" id="current-cover" preload="auto" autoplay loop muted playsinline></video>
+                                <div class="playing-bars" id="playing-bars">
+                                    <span></span><span></span><span></span><span></span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="time-display">
-                            <span id="current-time">0:00</span>
-                            <span id="duration-time">0:00</span>
+
+                        <div class="player-controls-area">
+                            <div class="track-info">
+                                <div class="track-badges-row">
+                                    <span class="track-unreleased-tag">INÉDITO</span>
+                                    <span class="track-top-badge" id="track-top-badge" hidden><i class="fas fa-crown"></i> #1 MÁS PEDIDO</span>
+                                </div>
+                                <h3 id="current-track-title">Selecciona un Track</h3>
+                                <p class="track-artist">L MAYO</p>
+                            </div>
+
+                            <div class="player-visualizer" id="player-visualizer" aria-hidden="true"></div>
+
+                            <div class="progress-container" id="progress-container">
+                                <div class="progress-bar" id="progress-bar">
+                                    <div class="progress-thumb"></div>
+                                </div>
+                                <div class="time-display">
+                                    <span id="current-time">0:00</span>
+                                    <span id="duration-time">0:00</span>
+                                </div>
+                            </div>
+
+                            <div class="controls-row">
+                                <div class="controls-buttons">
+                                    <button type="button" class="ctrl-btn" id="prev-btn" aria-label="Track anterior"><i class="fas fa-step-backward"></i></button>
+                                    <button type="button" class="ctrl-btn play-btn-main" id="play-pause-btn" aria-label="Reproducir o pausar"><i class="fas fa-play"></i></button>
+                                    <button type="button" class="ctrl-btn" id="next-btn" aria-label="Siguiente track"><i class="fas fa-step-forward"></i></button>
+                                </div>
+                                <div class="volume-control">
+                                    <button type="button" class="player-mute-btn" id="player-mute-btn" aria-label="Silenciar o activar volumen"><i class="fas fa-volume-up"></i></button>
+                                    <input type="range" id="player-volume" min="0" max="1" step="0.02" value="1" aria-label="Volumen">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="controls-buttons">
-                        <button class="ctrl-btn" id="prev-btn"><i class="fas fa-step-backward"></i></button>
-                        <button class="ctrl-btn play-btn-main" id="play-pause-btn"><i class="fas fa-play"></i></button>
-                        <button class="ctrl-btn" id="next-btn"><i class="fas fa-step-forward"></i></button>
+                    <div class="player-engage-bar">
+                        <button type="button" class="engage-btn engage-vote-btn" id="vote-release-btn">
+                            <i class="fas fa-fire"></i>
+                            <span>Votar para lanzamiento</span>
+                            <strong class="vote-pill" id="current-track-votes">0</strong>
+                        </button>
+                        <button type="button" class="engage-btn engage-comment-btn" id="request-comment-btn">
+                            <i class="fas fa-comment-dots"></i>
+                            <span>Pedir en comentarios</span>
+                        </button>
+                        <button type="button" class="engage-btn engage-wa-btn" id="request-whatsapp-btn" title="Pedir por WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>WhatsApp</span>
+                        </button>
                     </div>
                 </div>
 
                 <div class="playlist-area">
-                    <h4 class="playlist-title">Playlist Exclusivo</h4>
+                    <div class="playlist-header">
+                        <h4 class="playlist-title">Tracklist Inédito</h4>
+                        <span class="playlist-hint-pill">10 tracks &middot; Elige tu favorito</span>
+                    </div>
                     <ul class="playlist-list" id="playlist-ul">
                         <!-- Generado desde JS -->
                     </ul>
                 </div>
             </div>
 
-            <div style="text-align: center; margin-top: 30px;">
+            <div style="text-align: center; margin-top: 34px;">
                 <a href="https://www.youtube.com/@lmayo8293" target="_blank" class="btn btn-primary glow-btn"><i
                         class="fab fa-youtube"></i> Más en mi canal</a>
             </div>
@@ -774,6 +821,18 @@
             </div>
         </div>
     </footer>
+    <!-- Floating Unreleased Vault Dock -->
+    <div class="unreleased-dock is-hidden" id="unreleased-dock" aria-label="Acceso rápido a canciones inéditas">
+        <button type="button" class="dock-play-btn" id="dock-play-btn" aria-label="Reproducir o pausar track inédito">
+            <i class="fas fa-play"></i>
+        </button>
+        <a href="#musica" class="dock-info" id="dock-jump-link">
+            <span class="dock-kicker"><span class="dock-dot"></span>10 TRACKS INÉDITOS</span>
+            <span class="dock-title" id="dock-track-title">Escucha y vota cuál sale primero</span>
+        </a>
+        <a href="#musica" class="dock-cta" aria-label="Ir al reproductor"><i class="fas fa-arrow-right"></i></a>
+    </div>
+
     <!-- Gallery Fullscreen Lightbox Modal -->
     <div id="gallery-lightbox" class="lightbox-modal">
         <span class="lightbox-close" id="lightbox-close">&times;</span>
